@@ -42,7 +42,12 @@ namespace VYaml.Serialization
             }
 
             parser.ReadWithVerify(ParseEventType.SequenceEnd);
-            return list.ToArray();
+
+            // Not list.ToArray(): on some runtimes (Unity's Mono among them) it returns one shared static array for
+            // an empty list, so every empty array read from a document would be the same instance
+            var array = new T[list.Count];
+            list.CopyTo(array);
+            return array;
         }
     }
 }
